@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF-Lernportal: Beim Arzt (A2)</title>
+  <style>
+    :root {
+      --bg: #070b16; --panel: #0e1629; --panel-2: #14203b; --border: #24355c;
+      --text: #f8fafc; --muted: #94a3b8; --cyan: #22d3ee; --pink: #f472b6;
+      --green: #34d399; --red: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #17254a 0%, var(--bg) 65%);
+      color: var(--text); min-height: 100vh; padding: 1.5rem 1rem 3rem;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 0.85rem 1.1rem; margin-bottom: 1.25rem;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; font-size: 0.92rem; font-weight: 600; }
+    .hearts { color: var(--red); letter-spacing: 0.1rem; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.55rem 0.9rem; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn-primary { background: linear-gradient(90deg, var(--cyan), #38bdf8); color: #04101d; border: none; font-weight: 800; }
+    .btn-pink { background: linear-gradient(90deg, var(--pink), #fb7185); color: #19040d; border: none; font-weight: 800; }
+    .btn-green { background: linear-gradient(90deg, var(--green), #2dd4bf); color: #041b14; border: none; font-weight: 800; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.35rem; }
+    h1 span { color: var(--cyan); }
+    .lead { color: var(--muted); margin-bottom: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+    }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--cyan); background: rgba(34,211,238,0.12);
+      padding: 0.25rem 0.55rem; border-radius: 999px; margin-bottom: 0.6rem;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.7rem; }
+    .game-box { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; }
+    .progress-wrap { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 1.2rem; }
+    .progress-bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.2s linear; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; font-size: 0.8rem; }
+    .pill { padding: 0.25rem 0.6rem; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .sentence { font-size: 1.55rem; font-weight: 700; line-height: 1.45; margin-bottom: 0.6rem; }
+    .gap { display: inline-block; min-width: 90px; text-align: center; padding: 0 0.45rem; border-bottom: 3px solid var(--cyan); color: var(--cyan); }
+    .gap.ok { color: var(--green); border-color: var(--green); background: rgba(52,211,153,0.12); border-radius: 8px; }
+    .gap.bad { color: var(--red); border-color: var(--red); background: rgba(251,113,133,0.12); border-radius: 8px; }
+    .translation-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+    .translation { color: var(--muted); font-style: italic; font-size: 0.96rem; }
+    .hint-box { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.4); color: #fde68a; border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.94rem; }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; margin-bottom: 1.1rem; }
+    .opt { background: var(--panel-2); border: 2px solid var(--border); border-radius: 14px; padding: 0.95rem 1rem; color: var(--text); font-size: 1.05rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    .opt:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    .opt.correct { border-color: var(--green); background: rgba(52,211,153,0.16); color: #a7f3d0; }
+    .opt.wrong { border-color: var(--red); background: rgba(251,113,133,0.16); color: #fecdd3; }
+    .keycap { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--border); padding: 0.15rem 0.45rem; border-radius: 6px; }
+    .feedback { border-radius: 14px; padding: 1rem 1.1rem; border: 1px solid var(--border); background: rgba(11,16,32,0.75); margin-bottom: 1rem; line-height: 1.5; }
+    .feedback.ok { border-color: var(--green); }
+    .feedback.bad { border-color: var(--red); }
+    .footer-note { margin-top: 1.2rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a class="btn" href="../../index.html">← Alle Lernspiele</a>
+        <button class="btn hidden" id="backMenuBtn" type="button">← Module</button>
+      </div>
+      <div class="stats">
+        <span class="hearts" id="heartsEl">♥♥♥</span>
+        <span>SCORE <span id="scoreEl">0</span></span>
+        <span>STREAK <span id="streakEl">0</span></span>
+        <span>ACC <span id="accEl">100%</span></span>
+        <span id="qCountEl" class="hidden">0 / 0</span>
+      </div>
+      <button class="btn" id="hintToggleBtn" type="button">Hinweise: AN</button>
+    </div>
+
+    <section id="menuView">
+      <h1>DaF-Lernportal: <span>Beim Arzt</span></h1>
+      <p class="lead">Interaktive Hausaufgaben-Kollektion · Niveau A2 · Best-Scores werden lokal gespeichert.</p>
+      <div class="grid">
+        <div class="card">
+          <div><span class="tag">Modul 01</span><h2>Perfekt: sein vs. haben</h2><p>Wähle das richtige Hilfsverb im Perfekt rund um den Arztbesuch.</p></div>
+          <div><div class="meta"><span>10 Aufgaben</span><span id="best-perfekt">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startModule('perfekt')">Starten →</button></div>
+        </div>
+        <div class="card">
+          <div><span class="tag" style="color:var(--pink); background:rgba(244,114,182,0.14);">Modul 02</span><h2>Wortschatz: Singular &amp; Plural</h2><p>Trainiere die wichtigsten Nomen beim Arzt mit Artikel und Pluralform.</p></div>
+          <div><div class="meta"><span>10 Aufgaben</span><span id="best-wortschatz">Noch nicht gespielt</span></div><button class="btn btn-pink" style="width:100%; justify-content:center;" onclick="startModule('wortschatz')">Starten →</button></div>
+        </div>
+        <div class="card">
+          <div><span class="tag" style="color:var(--green); background:rgba(52,211,153,0.14);">Modul 03</span><h2>Verben im Kontext</h2><p>Begleite einen Arztbesuch von der Verletzung bis zur Apotheke.</p></div>
+          <div><div class="meta"><span>10 Aufgaben</span><span id="best-verben">Noch nicht gespielt</span></div><button class="btn btn-green" style="width:100%; justify-content:center;" onclick="startModule('verben')">Starten →</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameView" class="game-box hidden">
+      <div class="progress-wrap"><div class="progress-bar" id="timerBar"></div></div>
+      <div class="badges">
+        <span class="pill" id="modulePill">MODUL</span>
+        <span class="pill" id="contextPill">KONTEXT</span>
+        <span style="margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums;" id="timerText">18.0s</span>
+      </div>
+      <div class="sentence" id="sentenceEl"></div>
+      <div class="translation-row">
+        <span class="translation" id="translationEl"></span>
+        <button class="btn" id="toggleTransBtn" type="button">Übersetzung ausblenden</button>
+        <button class="btn" id="showHintBtn" type="button">💡 Hint anzeigen</button>
+      </div>
+      <div class="hint-box hidden" id="hintBox"></div>
+      <div class="options" id="optionsEl"></div>
+      <div class="feedback hidden" id="feedbackEl"></div>
+      <div id="nextWrap" class="hidden"><button class="btn btn-primary" id="nextBtn" type="button">Weiter →</button></div>
+    </section>
+
+    <section id="endView" class="game-box hidden" style="text-align:center;">
+      <h1 id="endTitle">Geschafft!</h1>
+      <p class="lead" id="endSummary"></p>
+      <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="replayBtn" type="button">Nochmal spielen</button>
+        <button class="btn" id="endMenuBtn" type="button">Zurück zu den Modulen</button>
+      </div>
+    </section>
+
+    <div class="footer-note">Tastatur im Spiel: <code>1/A</code> · <code>2/B</code> · <code>3/C</code> · <code>Enter / Leertaste</code> (weiter)</div>
+  </div>
+
+  <script>
+    const MODULES = {
+      perfekt: {
+        title: "Perfekt: sein vs. haben", pill: "PERFEKT · ARZTBESUCH",
+        questions: [
+          { context: "TERMIN", before: "Ich ", gap: "___", after: " heute Morgen zum Arzt gegangen.", en: "I went to the doctor this morning.", options: ["bin", "habe"], answers: [0], hint: "Bewegung zu einem Ziel (gehen) → sein.", explain: "<b>bin gegangen</b>: <i>gehen</i> bildet das Perfekt mit <i>sein</i>." },
+          { context: "FIEBER", before: "Gestern ", gap: "___", after: " ich hohes Fieber gehabt.", en: "Yesterday I had a high fever.", options: ["bin", "habe"], answers: [1], hint: "Zustand/Besitz (haben) → haben.", explain: "<b>habe gehabt</b>: <i>haben</i> bildet das Perfekt mit <i>haben</i>." },
+          { context: "WARTEZIMMER", before: "Wir ", gap: "___", after: " eine halbe Stunde im Wartezimmer gewartet.", en: "We waited half an hour in the waiting room.", options: ["sind", "haben"], answers: [1], hint: "Kein Ortswechsel (warten) → haben.", explain: "<b>haben gewartet</b>: <i>warten</i> bildet das Perfekt mit <i>haben</i>." },
+          { context: "ANREISE", before: "Er ", gap: "___", after: " mit dem Bus zur Praxis gefahren.", en: "He took the bus to the practice.", options: ["ist", "hat"], answers: [0], hint: "Ortsveränderung (fahren) → sein.", explain: "<b>ist gefahren</b>: Fortbewegung mit <i>sein</i>." },
+          { context: "UNTERSUCHUNG", before: "Die Ärztin ", gap: "___", after: " mich gründlich untersucht.", en: "The doctor examined me thoroughly.", options: ["ist", "hat"], answers: [1], hint: "Transitives Verb mit Objekt → haben.", explain: "<b>hat untersucht</b>: Mit Objekt steht <i>haben</i>." },
+          { context: "BETT", before: "Ich ", gap: "___", after: " zwei Tage zu Hause geblieben.", en: "I stayed home for two days.", options: ["bin", "habe"], answers: [0], hint: "Ausnahme: <i>bleiben</i> → sein.", explain: "<b>bin geblieben</b>: <i>bleiben</i> nutzt <i>sein</i>." },
+          { context: "SCHMERZEN", before: "Wann ", gap: "___", after: " die Schmerzen begonnen?", en: "When did the pain start?", options: ["sind", "haben"], answers: [1], hint: "<i>beginnen</i> → haben.", explain: "<b>haben begonnen</b>: Perfekt mit <i>haben</i>." },
+          { context: "APOTHEKE", before: "Danach ", gap: "___", after: " sie noch in die Apotheke gelaufen.", en: "Afterwards she went to the pharmacy.", options: ["ist", "hat"], answers: [0], hint: "Bewegung zu einem Ziel → sein.", explain: "<b>ist gelaufen</b>: Ortsveränderung mit <i>sein</i>." },
+          { context: "REZEPT", before: "Der Arzt ", gap: "___", after: " mir ein Rezept ausgestellt.", en: "The doctor wrote me a prescription.", options: ["ist", "hat"], answers: [1], hint: "Transitives Verb → haben.", explain: "<b>hat ausgestellt</b>: Mit Objekt steht <i>haben</i>." },
+          { context: "KRANKHEIT", before: "Letzte Woche ", gap: "___", after: " ich sehr erkältet gewesen.", en: "Last week I had a bad cold.", options: ["bin", "habe"], answers: [0], hint: "<i>sein</i> → sein.", explain: "<b>bin gewesen</b>: Perfekt mit <i>sein</i>." }
+        ]
+      },
+      wortschatz: {
+        title: "Wortschatz: Singular & Plural", pill: "WORTSCHATZ · PLURAL",
+        questions: [
+          { context: "ARZTBESUCH", before: "Der Arzt hat mir heute eine ", gap: "___", after: " gegeben.", en: "The doctor gave me an injection today.", options: ["Spritze", "Spritzen", "Spritzes"], answers: [0], hint: "Nach „eine“ steht der Singular.", explain: "<b>die Spritze</b>: Singular nach <i>eine</i>." },
+          { context: "APOTHEKE", before: "Ich muss noch die ", gap: "___", after: " abholen.", en: "I still have to pick up the tablets.", options: ["Tablette", "Tabletten", "Tablettes"], answers: [1], hint: "Im Alltag meist Plural.", explain: "<b>die Tabletten</b>: Plural von <i>die Tablette</i>." },
+          { context: "SYMPTOME", before: "Ich habe seit gestern starke ", gap: "___", after: ".", en: "I have had severe headaches since yesterday.", options: ["Kopfschmerz", "Kopfschmerzen", "Kopfschmerze"], answers: [1], hint: "Schmerzen meist im Plural.", explain: "<b>Kopfschmerzen</b>: Pluralform." },
+          { context: "REZEPT", before: "Die Ärztin schreibt mir ein ", gap: "___", after: " auf.", en: "The doctor writes me a prescription.", options: ["Rezept", "Rezepte", "Rezepten"], answers: [0], hint: "Nach „ein“ → Singular.", explain: "<b>das Rezept</b>: Singular." },
+          { context: "VERLETZUNG", before: "Er trägt einen weißen ", gap: "___", after: " am Arm.", en: "He is wearing a white bandage.", options: ["Verband", "Verbände", "Verbanden"], answers: [0], hint: "„einen weißen …“ → Singular.", explain: "<b>der Verband</b>: Singular Akkusativ." },
+          { context: "KRANKENKASSE", before: "Vergessen Sie Ihre ", gap: "___", after: " nicht!", en: "Don't forget your insurance card!", options: ["Versichertenkarte", "Versichertenkarten", "Versichertenkart"], answers: [0], hint: "Singular.", explain: "<b>die Versichertenkarte</b>: Singular." },
+          { context: "KRANKMELDUNG", before: "Ich brauche eine ", gap: "___", after: " für den Arbeitgeber.", en: "I need a sick note.", options: ["Krankschreibung", "Krankschreibungen", "Krankschreibungs"], answers: [0], hint: "Nach „eine“ → Singular.", explain: "<b>die Krankschreibung</b>: Singular." },
+          { context: "PLURAL", before: "Nehmen Sie morgens und abends je zwei ", gap: "___", after: ".", en: "Take two drops morning and evening.", options: ["Tropfen", "Tropf", "Tropfes"], answers: [0], hint: "Singular und Plural gleich.", explain: "<b>die Tropfen</b>: Gleiche Form im Plural." },
+          { context: "UNTERSUCHUNG", before: "Der Arzt misst meinen ", gap: "___", after: ".", en: "The doctor measures my blood pressure.", options: ["Blutdruck", "Blutdrücke", "Blutdrucken"], answers: [0], hint: "Singular maskulin.", explain: "<b>der Blutdruck</b>: Singular Akkusativ." },
+          { context: "PLURAL", before: "Im Wartezimmer liegen viele ", gap: "___", after: ".", en: "There are many magazines in the waiting room.", options: ["Zeitschrift", "Zeitschriften", "Zeitschrifts"], answers: [1], hint: "Nach „viele“ → Plural.", explain: "<b>die Zeitschriften</b>: Plural." }
+        ]
+      },
+      verben: {
+        title: "Verben im Kontext", pill: "VERBEN · ARZTBESUCH",
+        questions: [
+          { context: "ANMELDUNG", before: "Ich ", gap: "___", after: " mich an der Rezeption an.", en: "I check in at reception.", options: ["melde", "lege", "stelle"], answers: [0], hint: "<i>sich anmelden</i>.", explain: "<b>anmelden</b>: Trennbares Verb." },
+          { context: "BEHANDLUNG", before: "Die Ärztin sagt: „Bitte ", gap: "___", after: " Sie sich hin!“", en: "Please lie down!", options: ["legen", "holen", "stellen"], answers: [0], hint: "<i>sich hinlegen</i>.", explain: "<b>sich hinlegen</b>: Satzklammer." },
+          { context: "UNTERSUCHUNG", before: "Atmen Sie bitte tief ", gap: "___", after: "!", en: "Please breathe in deeply!", options: ["ein", "aus", "ab"], answers: [0], hint: "<i>einatmen</i>.", explain: "<b>einatmen</b>: Trennbares Verb." },
+          { context: "FIEBER", before: "Wir ", gap: "___", after: " jetzt zuerst Ihre Temperatur.", en: "First we take your temperature.", options: ["messen", "essen", "wissen"], answers: [0], hint: "<i>Temperatur messen</i>.", explain: "<b>messen</b>: Feste Verbindung." },
+          { context: "REZEPT", before: "Ich ", gap: "___", after: " Ihnen ein Rezept aus.", en: "I'll write you a prescription.", options: ["stelle", "lege", "hole"], answers: [0], hint: "<i>ausstellen</i>.", explain: "<b>ausstellen</b>: Trennbares Verb." },
+          { context: "APOTHEKE", before: "Die Tabletten ", gap: "___", after: " ich in der Apotheke ab.", en: "I pick up the tablets.", options: ["hole", "mache", "gebe"], answers: [0], hint: "<i>abholen</i>.", explain: "<b>abholen</b>: Trennbares Verb." },
+          { context: "EINNAHME", before: "Sie müssen das Medikament dreimal täglich ", gap: "___", after: ".", en: "You must take the medication three times a day.", options: ["einnehmen", "aufmachen", "hinlegen"], answers: [0], hint: "Infinitiv am Ende.", explain: "<b>einnehmen</b>: Modalverb-Satzklammer." },
+          { context: "RUHE", before: "Bitte ", gap: "___", after: " Sie sich in den nächsten Tagen gut aus.", en: "Please rest well.", options: ["ruhen", "holen", "stellen"], answers: [0], hint: "<i>sich ausruhen</i>.", explain: "<b>sich ausruhen</b>: Trennbares Verb." },
+          { context: "ARBEIT", before: "Ich ", gap: "___", after: " mich bei meinem Chef krank.", en: "I call in sick.", options: ["melde", "mache", "nehme"], answers: [0], hint: "<i>sich krankmelden</i>.", explain: "<b>sich krankmelden</b>: Trennbares Verb." },
+          { context: "ABSCHIED", before: "Vielen Dank und gute ", gap: "___", after: "!", en: "Many thanks and get well soon!", options: ["Besserung", "Hilfe", "Rechnung"], answers: [0], hint: "Fester Wunsch.", explain: "<b>gute Besserung</b>: Fester Ausdruck." }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "daf_arzt_a2_best_v2";
+    let state = { modKey: null, idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, hintsOn: true, hintShown: false, transOn: true, locked: false, timeLeft: 18, timerId: null };
+    const $ = id => document.getElementById(id);
+
+    function loadBest() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
+    function saveBest(key, score) { const b = loadBest(); if (!b[key] || score > b[key]) b[key] = score; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch {} }
+    function renderBest() { const b = loadBest(); for (const k of ["perfekt", "wortschatz", "verben"]) $("best-" + k).textContent = b[k] ? `Best: ${b[k]} Pkt.` : "Noch nicht gespielt"; }
+    function updateTopbar() {
+      $("heartsEl").textContent = "♥".repeat(state.lives) + "♡".repeat(Math.max(0, 3 - state.lives));
+      $("scoreEl").textContent = state.score; $("streakEl").textContent = state.streak;
+      $("accEl").textContent = (state.answered ? Math.round((state.correct / state.answered) * 100) : 100) + "%";
+      $("hintToggleBtn").textContent = "Hinweise: " + (state.hintsOn ? "AN" : "AUS");
+      if (state.modKey) { $("qCountEl").textContent = `${Math.min(state.idx + 1, MODULES[state.modKey].questions.length)} / ${MODULES[state.modKey].questions.length}`; $("qCountEl").classList.remove("hidden"); }
+      else $("qCountEl").classList.add("hidden");
+    }
+    function startModule(key) {
+      state = { ...state, modKey: key, idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
+      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      clearInterval(state.timerId);
+      const mod = MODULES[state.modKey], q = mod.questions[state.idx];
+      state.locked = false; state.hintShown = false; state.timeLeft = 18;
+      updateTopbar();
+      $("modulePill").textContent = mod.pill; $("contextPill").textContent = q.context;
+      $("sentenceEl").innerHTML = `${q.before}<span class="gap" id="gapEl">${q.gap}</span>${q.after}`;
+      $("translationEl").textContent = q.en; $("translationEl").classList.toggle("hidden", !state.transOn);
+      $("toggleTransBtn").textContent = state.transOn ? "Übersetzung ausblenden" : "Übersetzung anzeigen";
+      $("hintBox").classList.add("hidden"); $("hintBox").textContent = q.hint;
+      $("showHintBtn").classList.toggle("hidden", !state.hintsOn);
+      $("feedbackEl").classList.add("hidden"); $("nextWrap").classList.add("hidden");
+      const keys = ["1 / A", "2 / B", "3 / C"];
+      $("optionsEl").innerHTML = q.options.map((opt, i) => `<button class="opt" type="button" onclick="choose(${i})"><span>${opt}</span><span class="keycap">${keys[i]}</span></button>`).join("");
+      $("timerBar").style.width = "100%"; $("timerText").textContent = "18.0s";
+      state.timerId = setInterval(() => {
+        if (state.locked) return;
+        state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+        $("timerText").textContent = state.timeLeft.toFixed(1) + "s";
+        $("timerBar").style.width = (state.timeLeft / 18 * 100) + "%";
+        if (state.timeLeft <= 0) choose(-1);
+      }, 100);
+    }
+    function choose(choiceIdx) {
+      if (state.locked) return; state.locked = true; clearInterval(state.timerId);
+      const q = MODULES[state.modKey].questions[state.idx], correctList = Array.isArray(q.answers) ? q.answers : [q.answer];
+      const buttons = [...$("optionsEl").querySelectorAll("button")]; buttons.forEach(b => b.disabled = true);
+      state.answered++; const isOk = correctList.includes(choiceIdx);
+      const gapEl = $("gapEl"), fb = $("feedbackEl");
+      correctList.forEach(i => { if (buttons[i]) buttons[i].classList.add("correct"); });
+      if (isOk) {
+        state.correct++; state.streak++; state.score += 100 + Math.round(state.timeLeft * 15) + (state.hintShown ? 0 : 50);
+        gapEl.textContent = q.options[choiceIdx]; gapEl.classList.add("ok"); fb.className = "feedback ok"; fb.innerHTML = `<strong>Richtig!</strong> ${q.explain}`;
+      } else {
+        state.streak = 0; state.lives--; if (choiceIdx >= 0 && buttons[choiceIdx]) buttons[choiceIdx].classList.add("wrong");
+        gapEl.textContent = correctList.map(i => q.options[i]).join(" / "); gapEl.classList.add("bad"); fb.className = "feedback bad";
+        fb.innerHTML = `<strong>${choiceIdx < 0 ? "Zeit abgelaufen!" : "Leider nicht ganz."}</strong> ${q.explain}`;
+      }
+      fb.classList.remove("hidden"); $("nextWrap").classList.remove("hidden");
+      $("nextBtn").textContent = (state.lives <= 0 || state.idx + 1 >= MODULES[state.modKey].questions.length) ? "Ergebnis anzeigen →" : "Weiter →";
+      updateTopbar();
+    }
+    function nextStep() { const total = MODULES[state.modKey].questions.length; (state.lives <= 0 || state.idx + 1 >= total) ? finishModule() : (state.idx++, renderQuestion()); }
+    function finishModule() {
+      clearInterval(state.timerId); saveBest(state.modKey, state.score); renderBest();
+      $("gameView").classList.add("hidden"); $("endView").classList.remove("hidden");
+      const acc = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
+      $("endTitle").textContent = state.lives > 0 ? "Super gemacht!" : "Runde beendet!";
+      $("endSummary").textContent = `Score: ${state.score} Punkte · Trefferquote: ${acc}% (${state.correct}/${state.answered})`;
+    }
+    function goMenu() {
+      clearInterval(state.timerId); state.modKey = null;
+      $("gameView").classList.add("hidden"); $("endView").classList.add("hidden"); $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
+      renderBest(); updateTopbar();
+    }
+    $("backMenuBtn").onclick = goMenu; $("endMenuBtn").onclick = goMenu; $("replayBtn").onclick = () => startModule(state.modKey); $("nextBtn").onclick = nextStep;
+    $("hintToggleBtn").onclick = () => { state.hintsOn = !state.hintsOn; updateTopbar(); if (state.modKey && !state.locked) $("showHintBtn").classList.toggle("hidden", !state.hintsOn); };
+    $("showHintBtn").onclick = () => { state.hintShown = true; $("hintBox").classList.remove("hidden"); };
+    $("toggleTransBtn").onclick = () => { state.transOn = !state.transOn; $("translationEl").classList.toggle("hidden", !state.transOn); $("toggleTransBtn").textContent = state.transOn ? "Übersetzung ausblenden" : "Übersetzung anzeigen"; };
+    document.addEventListener("keydown", (e) => {
+      if (!state.modKey || $("gameView").classList.contains("hidden")) return;
+      const k = e.key.toLowerCase();
+      if (!state.locked) { if (k === "1" || k === "a") choose(0); else if (k === "2" || k === "b") choose(1); else if (k === "3" || k === "c") choose(2); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextStep(); }
+    });
+    renderBest(); updateTopbar();
+  </script>
+</body>
+</html>
