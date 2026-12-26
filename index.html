@@ -54,7 +54,6 @@
       font-size: 0.98rem;
     }
 
-    /* Aufklappbare Ordner */
     details.folder {
       background: var(--card);
       border: 1px solid var(--border);
@@ -110,7 +109,6 @@
       gap: 0.75rem;
     }
 
-    /* Unterordner */
     details.subfolder {
       background: rgba(11, 16, 32, 0.6);
       border: 1px solid var(--border);
@@ -182,15 +180,13 @@
       <p class="subtitle">Wähle dein Niveau und öffne einen Ordner, um ein Spiel zu starten.</p>
     </header>
 
-    <!-- ORDNER: NIVEAU A2 -->
     <details class="folder" open>
       <summary>
         <span class="folder-title">📁 Niveau A2</span>
-        <span class="badge">1 Kollektion</span>
+        <span class="badge">2 Kollektionen</span>
       </summary>
       <div class="folder-content">
 
-        <!-- UNTERORDNER: BEIM ARZT -->
         <details class="subfolder" open>
           <summary>
             <span class="folder-title">📂 Beim Arzt</span>
@@ -206,27 +202,24 @@
           </div>
         </details>
 
-        <!-- Beispiel für einen späteren Unterordner:
-        <details class="subfolder">
+        <details class="subfolder" open>
           <summary>
-            <span class="folder-title">📂 Einkaufen</span>
+            <span class="folder-title">📂 Beim Zahnarzt</span>
           </summary>
           <div class="games-list">
-            <a class="game-link" href="einkaufen_a2.html">
+            <a class="game-link" href="a2/zahnarzt/portal.html">
               <div class="game-info">
-                <strong>Wechselpräpositionen</strong>
-                <span>Wohin? vs. Wo? im Supermarkt &amp; in der Küche</span>
+                <strong>DaF-Lernportal: Beim Zahnarzt (3 Module)</strong>
+                <span>Perfekt (sein/haben) · Wortschatz &amp; Plural · Verben im Kontext</span>
               </div>
               <span class="play-btn">Starten →</span>
             </a>
           </div>
         </details>
-        -->
 
       </div>
     </details>
 
-    <!-- ORDNER: AUSSPRACHE -->
     <details class="folder">
       <summary>
         <span class="folder-title">📁 Aussprache</span>
