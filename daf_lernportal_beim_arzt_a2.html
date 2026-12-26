@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <a href="index.html" class="back-hub-btn">← Alle Lernspiele</a>
   <title>DaF-Lernportal: Beim Arzt (A2)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,6 +24,24 @@
       --neon-amber: #fbbf24;
     }
 
+.back-hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+    
+.back-hub-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+    
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-deep);
