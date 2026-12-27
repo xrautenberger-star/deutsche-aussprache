@@ -155,11 +155,10 @@
     .order-item {
       display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
       background: var(--surface-soft); border: 2px solid var(--border); border-radius: var(--radius-md);
-      padding: 0.85rem 1rem; transition: box-shadow 0.15s ease, border-color 0.15s ease;
+      padding: 0.85rem 1rem;
     }
     .order-item.ok { border-color: #86efac; background: var(--success-soft); color: var(--success); }
     .order-item.bad { border-color: #fca5a5; background: var(--danger-soft); color: var(--danger); }
-    .order-item.speaking { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22); }
     .order-left { display: flex; align-items: flex-start; gap: 0.75rem; }
     .order-num {
       flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px;
@@ -169,46 +168,21 @@
     .order-text { font-weight: 600; font-size: 0.98rem; }
     .order-controls { display: flex; gap: 0.35rem; flex: 0 0 auto; }
     .order-controls .btn { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
-    .tts-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 
     .cloze-body {
-      background: var(--surface-soft);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      font-size: 1.05rem;
-      line-height: 2.15;
-      margin: 1rem 0 1.2rem;
+      background: var(--surface-soft); border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.25rem; font-size: 1.05rem;
+      line-height: 2.15; margin: 1rem 0 1.2rem;
     }
     .cloze-body p { margin-bottom: 0.8rem; }
     .cloze-body p:last-child { margin-bottom: 0; }
     .cloze-select {
-      font: inherit;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--surface);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      padding: 0.15rem 0.45rem;
-      margin: 0 0.15rem;
+      font: inherit; font-weight: 700; color: var(--ink); background: var(--surface);
+      border: 2px solid var(--accent); border-radius: 10px; padding: 0.15rem 0.45rem; margin: 0 0.15rem;
     }
-    .cloze-select.ok {
-      border-color: var(--success);
-      background: var(--success-soft);
-      color: var(--success);
-    }
-    .cloze-select.bad {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-    .cloze-fix {
-      display: inline-block;
-      margin-left: 0.25rem;
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--success);
-    }
+    .cloze-select.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .cloze-select.bad { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .cloze-fix { display: inline-block; margin-left: 0.25rem; font-size: 0.85rem; font-weight: 800; color: var(--success); }
 
     .footer-note { margin-top: 1.25rem; text-align: center; color: var(--ink); font-size: 0.88rem; font-weight: 600; }
     .hidden { display: none; }
@@ -463,30 +437,6 @@
     let clozeKey = null;
     const $ = id => document.getElementById(id);
 
-    function normalizeForSpeech(text) {
-      return text.replace(/\bDr\./g, "Doktor").replace(/\b10:00 Uhr\b/g, "10 Uhr");
-    }
-    function clearSpeakingHighlight() {
-      document.querySelectorAll(".order-item.speaking").forEach(el => el.classList.remove("speaking"));
-    }
-    function stopSpeaking() {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      clearSpeakingHighlight();
-    }
-    function speakOrderText() {
-      if (!("speechSynthesis" in window)) return;
-      stopSpeaking();
-      const rows = [...$("orderList").querySelectorAll(".order-item")];
-      ORDER_CARDS.forEach((card, index) => {
-        const utter = new SpeechSynthesisUtterance(normalizeForSpeech(card.text));
-        utter.lang = "de-DE"; utter.rate = 0.95;
-        utter.onstart = () => { clearSpeakingHighlight(); if (rows[index]) rows[index].classList.add("speaking"); };
-        utter.onend = () => { if (rows[index]) rows[index].classList.remove("speaking"); };
-        utter.onerror = clearSpeakingHighlight;
-        window.speechSynthesis.speak(utter);
-      });
-    }
-
     function loadBest() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
     function saveBest(key, score) { const b = loadBest(); if (!b[key] || score > b[key]) b[key] = score; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch {} }
     function renderBest() {
@@ -513,7 +463,6 @@
     }
 
     function startModule(key) {
-      stopSpeaking();
       state = { ...state, modKey: key, mode: "quiz", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
       hideAllViews(); $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
       renderQuestion();
@@ -530,7 +479,7 @@
     }
 
     function startOrdering() {
-      stopSpeaking(); clearInterval(state.timerId);
+      clearInterval(state.timerId);
       state.mode = "order"; state.modKey = "reihenfolge";
       orderItems = shuffleCards(); orderChecked = false;
       hideAllViews(); $("orderView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
@@ -542,7 +491,6 @@
     function moveOrderItem(index, delta) {
       const target = index + delta;
       if (target < 0 || target >= orderItems.length) return;
-      stopSpeaking();
       [orderItems[index], orderItems[target]] = [orderItems[target], orderItems[index]];
       orderChecked = false; $("orderFeedback").classList.add("hidden"); renderOrderList();
     }
@@ -556,16 +504,13 @@
     }
 
     function checkOrder() {
-      stopSpeaking(); orderChecked = true;
+      orderChecked = true;
       const rightCount = orderItems.filter((item, i) => item.id === ORDER_CARDS[i].id).length;
       saveBest("reihenfolge", rightCount); renderBest(); renderOrderList();
       const fb = $("orderFeedback"); fb.classList.remove("hidden");
       if (rightCount === ORDER_CARDS.length) {
-        const ttsNote = ("speechSynthesis" in window)
-          ? `<div class="tts-actions"><button class="btn btn-primary" type="button" onclick="speakOrderText()">🔊 Text vorlesen</button><button class="btn" type="button" onclick="stopSpeaking()">⏹ Stopp</button></div>`
-          : "";
         fb.className = "feedback ok";
-        fb.innerHTML = `<strong>Perfekt!</strong> Alle 12 Karten stehen in der richtigen Reihenfolge.${ttsNote}`;
+        fb.innerHTML = "<strong>Perfekt!</strong> Alle 12 Karten stehen in der richtigen Reihenfolge.";
       } else {
         fb.className = "feedback bad";
         fb.innerHTML = `<strong>${rightCount} von ${ORDER_CARDS.length} Karten stehen an der richtigen Position.</strong>`;
@@ -573,7 +518,7 @@
     }
 
     function startCloze(key) {
-      stopSpeaking(); clearInterval(state.timerId);
+      clearInterval(state.timerId);
       clozeKey = key; state.mode = "cloze"; state.modKey = "luecke_" + key;
       const mod = CLOZE_MODULES[key];
       const pool = [...new Set(Object.values(mod.gaps))].sort((a, b) => a.localeCompare(b, "de"));
@@ -605,18 +550,13 @@
         const fixEl = document.getElementById("fix-" + id);
         sel.classList.remove("ok", "bad");
         if (sel.value === expected) {
-          okCount++;
-          sel.classList.add("ok");
-          fixEl.textContent = "";
+          okCount++; sel.classList.add("ok"); fixEl.textContent = "";
         } else {
-          sel.classList.add("bad");
-          fixEl.textContent = `(${expected})`;
+          sel.classList.add("bad"); fixEl.textContent = `(${expected})`;
         }
       });
-      saveBest("luecke_" + clozeKey, okCount);
-      renderBest();
-      const fb = $("clozeFeedback");
-      fb.classList.remove("hidden");
+      saveBest("luecke_" + clozeKey, okCount); renderBest();
+      const fb = $("clozeFeedback"); fb.classList.remove("hidden");
       fb.className = okCount === selects.length ? "feedback ok" : "feedback bad";
       fb.innerHTML = `<strong>${okCount} von ${selects.length} Lücken richtig.</strong> ${okCount === selects.length ? "Sehr gut!" : "Die richtigen Lösungen stehen in Klammern daneben."}`;
     }
@@ -674,12 +614,11 @@
       $("endSummary").textContent = `Score: ${state.score} Punkte · Trefferquote: ${acc}% (${state.correct}/${state.answered})`;
     }
     function goMenu() {
-      stopSpeaking(); clearInterval(state.timerId); state.modKey = null; state.mode = "menu";
+      clearInterval(state.timerId); state.modKey = null; state.mode = "menu";
       hideAllViews(); $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
       renderBest(); updateTopbar();
     }
 
-    window.addEventListener("beforeunload", stopSpeaking);
     $("backMenuBtn").onclick = goMenu; $("endMenuBtn").onclick = goMenu;
     $("replayBtn").onclick = () => startModule(state.modKey); $("nextBtn").onclick = nextStep;
     $("checkOrderBtn").onclick = checkOrder; $("shuffleOrderBtn").onclick = startOrdering;
