@@ -101,9 +101,10 @@
       border-radius: var(--radius-pill); padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 700;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
     }
-    .btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
 
     .hero-card {
       background: var(--surface); border-radius: var(--radius-xl); padding: 1.75rem;
@@ -149,6 +150,25 @@
     .feedback { border-radius: var(--radius-md); padding: 1rem 1.15rem; border: 1.5px solid var(--border); background: var(--surface-soft); margin-bottom: 1rem; }
     .feedback.ok { border-color: #86efac; background: var(--success-soft); color: var(--success); }
     .feedback.bad { border-color: #fca5a5; background: var(--danger-soft); color: var(--danger); }
+
+    .order-list { display: flex; flex-direction: column; gap: 0.65rem; margin: 1rem 0 1.25rem; }
+    .order-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
+      background: var(--surface-soft); border: 2px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+    .order-item.ok { border-color: #86efac; background: var(--success-soft); color: var(--success); }
+    .order-item.bad { border-color: #fca5a5; background: var(--danger-soft); color: var(--danger); }
+    .order-left { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .order-num {
+      flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-dark); font-weight: 800; font-size: 0.85rem;
+      display: grid; place-items: center; margin-top: 0.1rem;
+    }
+    .order-text { font-weight: 600; font-size: 0.98rem; }
+    .order-controls { display: flex; gap: 0.35rem; flex: 0 0 auto; }
+    .order-controls .btn { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
+
     .footer-note { margin-top: 1.25rem; text-align: center; color: var(--ink); font-size: 0.88rem; font-weight: 600; }
     .hidden { display: none; }
   </style>
@@ -171,7 +191,7 @@
           <a class="btn" href="../../index.html">← Alle Lernspiele</a>
           <button class="btn hidden" id="backMenuBtn" type="button">← Module</button>
         </div>
-        <div class="stats">
+        <div class="stats" id="quizStats">
           <span class="hearts" id="heartsEl">♥♥♥</span>
           <span>SCORE <span id="scoreEl">0</span></span>
           <span>STREAK <span id="streakEl">0</span></span>
@@ -199,6 +219,10 @@
             <div><span class="tag">Modul 03</span><h2>Verben im Kontext</h2><p>Begleite einen Arztbesuch von der Verletzung bis zur Apotheke.</p></div>
             <div><div class="meta"><span>10 Aufgaben</span><span id="best-verben">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startModule('verben')">Starten →</button></div>
           </div>
+          <div class="card">
+            <div><span class="tag">Modul 04 · Textarbeit</span><h2>Beim Arzt – Richtige Reihenfolge</h2><p>Bringe den Text zunächst in eine sinnvolle Reihenfolge. Grundlage für zwei folgende Lückentexte.</p></div>
+            <div><div class="meta"><span>12 Karten</span><span id="best-reihenfolge">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrdering()">Starten →</button></div>
+          </div>
         </div>
       </section>
 
@@ -221,6 +245,22 @@
         <div id="nextWrap" class="hidden"><button class="btn btn-primary" id="nextBtn" type="button">Weiter →</button></div>
       </section>
 
+      <section id="orderView" class="game-box hidden">
+        <div class="badges">
+          <span class="pill">TEXTARBEIT · A2</span>
+          <span class="pill">REIHENFOLGE</span>
+        </div>
+        <h1 style="font-size:1.65rem; margin-bottom:0.35rem;">Beim Arzt – Richtige Reihenfolge</h1>
+        <p class="lead" style="margin-bottom:0.85rem;">Bringe den Text zunächst in eine sinnvolle Reihenfolge.</p>
+        <div class="hint-box hidden" id="orderHintBox">Tipp: Starte mit der Überschrift, suche dann den Zeitrahmen (gestern / Anreise) und verfolge den Ablauf von der Anmeldung bis ins Behandlungszimmer.</div>
+        <div class="order-list" id="orderList"></div>
+        <div class="feedback hidden" id="orderFeedback"></div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="checkOrderBtn" type="button">Reihenfolge prüfen</button>
+          <button class="btn" id="shuffleOrderBtn" type="button">Neu mischen</button>
+        </div>
+      </section>
+
       <section id="endView" class="game-box hidden" style="text-align:center;">
         <h1 id="endTitle">Geschafft!</h1>
         <p class="lead" id="endSummary" style="margin-bottom:1.25rem;"></p>
@@ -235,6 +275,21 @@
   </main>
 
   <script>
+    const ORDER_CARDS = [
+      { id: 1, text: "Beim Arzt" },
+      { id: 2, text: "Gestern ging ich zum Arzt, weil ich starke Rückenschmerzen hatte." },
+      { id: 3, text: "Genau genommen ging ich zur Ärztin, zu Frau Dr. Müller in meinem Wohnort Wiesbaden." },
+      { id: 4, text: "Ich fuhr mit dem Bus zur Praxis in die Lilienstraße." },
+      { id: 5, text: "Als ich ankam, meldete ich mich zuerst bei der Arzthelferin am Empfang." },
+      { id: 6, text: "Ich sagte zu ihr: \"Guten Tag, ich habe um 10:00 Uhr einen Termin bei Frau Dr. Müller.\"" },
+      { id: 7, text: "Außerdem legte ich meine Krankenkassenkarte vor." },
+      { id: 8, text: "Sie erwiderte: \"Danke. Nehmen Sie bitte noch einen Moment im Wartezimmer Platz.\"" },
+      { id: 9, text: "Ich ging also ins Wartezimmer und setzte mich auf einen freien Stuhl neben eine ältere Frau." },
+      { id: 10, text: "Ich sah mich um. In einem großen Regal standen viele interessante Bücher. Auf einem kleinen Tisch vor mir lagen außerdem ein paar Zeitschriften und Magazine. In einer Ecke des Raums war eine Spielecke für kleine Kinder." },
+      { id: 11, text: "Wenig später rief mich die Arzthelferin ins Behandlungszimmer." },
+      { id: 12, text: "Ich folgte ihr durch den Flur. Dann trat ich in das Behandlungszimmer ein und begrüßte die Ärztin, die bereits auf mich wartete." }
+    ];
+
     const MODULES = {
       perfekt: {
         title: "Perfekt: sein vs. haben", pill: "PERFEKT · ARZTBESUCH",
@@ -283,26 +338,106 @@
       }
     };
 
-    const STORAGE_KEY = "daf_arzt_a2_best_v2";
-    let state = { modKey: null, idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, hintsOn: true, hintShown: false, transOn: true, locked: false, timeLeft: 18, timerId: null };
+    const STORAGE_KEY = "daf_arzt_a2_best_v3";
+    let state = { modKey: null, mode: "menu", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, hintsOn: true, hintShown: false, transOn: true, locked: false, timeLeft: 18, timerId: null };
+    let orderItems = [];
+    let orderChecked = false;
     const $ = id => document.getElementById(id);
 
     function loadBest() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
     function saveBest(key, score) { const b = loadBest(); if (!b[key] || score > b[key]) b[key] = score; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch {} }
-    function renderBest() { const b = loadBest(); for (const k of ["perfekt", "wortschatz", "verben"]) $("best-" + k).textContent = b[k] ? `Best: ${b[k]} Pkt.` : "Noch nicht gespielt"; }
+    function renderBest() {
+      const b = loadBest();
+      for (const k of ["perfekt", "wortschatz", "verben"]) $("best-" + k).textContent = b[k] ? `Best: ${b[k]} Pkt.` : "Noch nicht gespielt";
+      $("best-reihenfolge").textContent = b.reihenfolge ? `Best: ${b.reihenfolge}/12 richtig` : "Noch nicht gespielt";
+    }
     function updateTopbar() {
       $("heartsEl").textContent = "♥".repeat(state.lives) + "♡".repeat(Math.max(0, 3 - state.lives));
       $("scoreEl").textContent = state.score; $("streakEl").textContent = state.streak;
       $("accEl").textContent = (state.answered ? Math.round((state.correct / state.answered) * 100) : 100) + "%";
       $("hintToggleBtn").textContent = "Hinweise: " + (state.hintsOn ? "AN" : "AUS");
-      if (state.modKey) { $("qCountEl").textContent = `${Math.min(state.idx + 1, MODULES[state.modKey].questions.length)} / ${MODULES[state.modKey].questions.length}`; $("qCountEl").classList.remove("hidden"); }
-      else $("qCountEl").classList.add("hidden");
+      $("quizStats").classList.toggle("hidden", state.mode === "order");
+      if (state.mode === "quiz" && state.modKey) {
+        $("qCountEl").textContent = `${Math.min(state.idx + 1, MODULES[state.modKey].questions.length)} / ${MODULES[state.modKey].questions.length}`;
+        $("qCountEl").classList.remove("hidden");
+      } else $("qCountEl").classList.add("hidden");
     }
+
     function startModule(key) {
-      state = { ...state, modKey: key, idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
-      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      state = { ...state, modKey: key, mode: "quiz", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
+      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("orderView").classList.add("hidden");
+      $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
       renderQuestion();
     }
+
+    function shuffleCards() {
+      const copy = [...ORDER_CARDS];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (copy.every((item, i) => item.id === ORDER_CARDS[i].id)) [copy[0], copy[1]] = [copy[1], copy[0]];
+      return copy;
+    }
+
+    function startOrdering() {
+      clearInterval(state.timerId);
+      state.mode = "order"; state.modKey = "reihenfolge";
+      orderItems = shuffleCards();
+      orderChecked = false;
+      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("gameView").classList.add("hidden");
+      $("orderView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      $("orderFeedback").classList.add("hidden");
+      $("orderHintBox").classList.toggle("hidden", !state.hintsOn);
+      updateTopbar();
+      renderOrderList();
+    }
+
+    function moveOrderItem(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= orderItems.length) return;
+      [orderItems[index], orderItems[target]] = [orderItems[target], orderItems[index]];
+      orderChecked = false;
+      $("orderFeedback").classList.add("hidden");
+      renderOrderList();
+    }
+
+    function renderOrderList() {
+      $("orderList").innerHTML = orderItems.map((item, i) => {
+        let cls = "order-item";
+        if (orderChecked) cls += item.id === ORDER_CARDS[i].id ? " ok" : " bad";
+        return `
+          <div class="${cls}">
+            <div class="order-left">
+              <span class="order-num">${i + 1}</span>
+              <span class="order-text">${item.text}</span>
+            </div>
+            <div class="order-controls">
+              <button class="btn" type="button" aria-label="Nach oben" ${i === 0 ? "disabled" : ""} onclick="moveOrderItem(${i}, -1)">↑</button>
+              <button class="btn" type="button" aria-label="Nach unten" ${i === orderItems.length - 1 ? "disabled" : ""} onclick="moveOrderItem(${i}, 1)">↓</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkOrder() {
+      orderChecked = true;
+      const rightCount = orderItems.filter((item, i) => item.id === ORDER_CARDS[i].id).length;
+      saveBest("reihenfolge", rightCount);
+      renderBest();
+      renderOrderList();
+      const fb = $("orderFeedback");
+      fb.classList.remove("hidden");
+      if (rightCount === ORDER_CARDS.length) {
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>Perfekt!</strong> Alle 12 Karten stehen in der richtigen Reihenfolge. Der Text ist jetzt bereit für die beiden geplanten Lückentext-Übungen.";
+      } else {
+        fb.className = "feedback bad";
+        fb.innerHTML = `<strong>${rightCount} von ${ORDER_CARDS.length} Karten stehen an der richtigen Position.</strong> Grün markierte Karten passen schon.`;
+      }
+    }
+
     function renderQuestion() {
       clearInterval(state.timerId);
       const mod = MODULES[state.modKey], q = mod.questions[state.idx];
@@ -326,6 +461,7 @@
         if (state.timeLeft <= 0) choose(-1);
       }, 100);
     }
+
     function choose(choiceIdx) {
       if (state.locked) return; state.locked = true; clearInterval(state.timerId);
       const q = MODULES[state.modKey].questions[state.idx], correctList = Array.isArray(q.answers) ? q.answers : [q.answer];
@@ -345,6 +481,7 @@
       $("nextBtn").textContent = (state.lives <= 0 || state.idx + 1 >= MODULES[state.modKey].questions.length) ? "Ergebnis anzeigen →" : "Weiter →";
       updateTopbar();
     }
+
     function nextStep() { const total = MODULES[state.modKey].questions.length; (state.lives <= 0 || state.idx + 1 >= total) ? finishModule() : (state.idx++, renderQuestion()); }
     function finishModule() {
       clearInterval(state.timerId); saveBest(state.modKey, state.score); renderBest();
@@ -354,16 +491,25 @@
       $("endSummary").textContent = `Score: ${state.score} Punkte · Trefferquote: ${acc}% (${state.correct}/${state.answered})`;
     }
     function goMenu() {
-      clearInterval(state.timerId); state.modKey = null;
-      $("gameView").classList.add("hidden"); $("endView").classList.add("hidden"); $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
+      clearInterval(state.timerId); state.modKey = null; state.mode = "menu";
+      $("gameView").classList.add("hidden"); $("endView").classList.add("hidden"); $("orderView").classList.add("hidden");
+      $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
       renderBest(); updateTopbar();
     }
-    $("backMenuBtn").onclick = goMenu; $("endMenuBtn").onclick = goMenu; $("replayBtn").onclick = () => startModule(state.modKey); $("nextBtn").onclick = nextStep;
-    $("hintToggleBtn").onclick = () => { state.hintsOn = !state.hintsOn; updateTopbar(); if (state.modKey && !state.locked) $("showHintBtn").classList.toggle("hidden", !state.hintsOn); };
+
+    $("backMenuBtn").onclick = goMenu; $("endMenuBtn").onclick = goMenu;
+    $("replayBtn").onclick = () => startModule(state.modKey); $("nextBtn").onclick = nextStep;
+    $("checkOrderBtn").onclick = checkOrder; $("shuffleOrderBtn").onclick = startOrdering;
+    $("hintToggleBtn").onclick = () => {
+      state.hintsOn = !state.hintsOn;
+      updateTopbar();
+      if (state.mode === "quiz" && state.modKey && !state.locked) $("showHintBtn").classList.toggle("hidden", !state.hintsOn);
+      if (state.mode === "order") $("orderHintBox").classList.toggle("hidden", !state.hintsOn);
+    };
     $("showHintBtn").onclick = () => { state.hintShown = true; $("hintBox").classList.remove("hidden"); };
     $("toggleTransBtn").onclick = () => { state.transOn = !state.transOn; $("translationEl").classList.toggle("hidden", !state.transOn); $("toggleTransBtn").textContent = state.transOn ? "Übersetzung ausblenden" : "Übersetzung anzeigen"; };
     document.addEventListener("keydown", (e) => {
-      if (!state.modKey || $("gameView").classList.contains("hidden")) return;
+      if (state.mode !== "quiz" || !state.modKey || $("gameView").classList.contains("hidden")) return;
       const k = e.key.toLowerCase();
       if (!state.locked) { if (k === "1" || k === "a") choose(0); else if (k === "2" || k === "b") choose(1); else if (k === "3" || k === "c") choose(2); }
       else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextStep(); }
