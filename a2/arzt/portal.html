@@ -432,10 +432,39 @@
 
     const STORAGE_KEY = "daf_arzt_a2_best_v4";
     let state = { modKey: null, mode: "menu", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, hintsOn: true, hintShown: false, transOn: true, locked: false, timeLeft: 18, timerId: null };
+    let sessionQuestions = [];
     let orderItems = [];
     let orderChecked = false;
     let clozeKey = null;
     const $ = id => document.getElementById(id);
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledQuestions(key) {
+      const raw = MODULES[key].questions;
+      return raw.map(q => {
+        const baseCorrect = Array.isArray(q.answers) ? q.answers : [q.answer];
+        const correctTexts = new Set(baseCorrect.map(i => q.options[i]));
+        let shuffledOptions = shuffleArray(q.options);
+        if (shuffledOptions.length > 1) {
+          const allCorrectAtZero = shuffledOptions.every((opt, i) => correctTexts.has(opt) === (i === 0));
+          if (allCorrectAtZero) {
+            shuffledOptions = [shuffledOptions[1], shuffledOptions[0], ...shuffledOptions.slice(2)];
+          }
+        }
+        const answers = shuffledOptions
+          .map((opt, i) => (correctTexts.has(opt) ? i : -1))
+          .filter(i => i >= 0);
+        return { ...q, options: shuffledOptions, answers };
+      });
+    }
 
     function loadBest() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
     function saveBest(key, score) { const b = loadBest(); if (!b[key] || score > b[key]) b[key] = score; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch {} }
@@ -453,7 +482,7 @@
       $("hintToggleBtn").textContent = "Hinweise: " + (state.hintsOn ? "AN" : "AUS");
       $("quizStats").classList.toggle("hidden", state.mode !== "quiz");
       if (state.mode === "quiz" && state.modKey) {
-        $("qCountEl").textContent = `${Math.min(state.idx + 1, MODULES[state.modKey].questions.length)} / ${MODULES[state.modKey].questions.length}`;
+        $("qCountEl").textContent = `${Math.min(state.idx + 1, sessionQuestions.length)} / ${sessionQuestions.length}`;
         $("qCountEl").classList.remove("hidden");
       } else $("qCountEl").classList.add("hidden");
     }
@@ -463,17 +492,14 @@
     }
 
     function startModule(key) {
+      sessionQuestions = buildShuffledQuestions(key);
       state = { ...state, modKey: key, mode: "quiz", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
       hideAllViews(); $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
       renderQuestion();
     }
 
     function shuffleCards() {
-      const copy = [...ORDER_CARDS];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
+      const copy = shuffleArray(ORDER_CARDS);
       if (copy.every((item, i) => item.id === ORDER_CARDS[i].id)) [copy[0], copy[1]] = [copy[1], copy[0]];
       return copy;
     }
@@ -563,7 +589,7 @@
 
     function renderQuestion() {
       clearInterval(state.timerId);
-      const mod = MODULES[state.modKey], q = mod.questions[state.idx];
+      const mod = MODULES[state.modKey], q = sessionQuestions[state.idx];
       state.locked = false; state.hintShown = false; state.timeLeft = 18;
       updateTopbar();
       $("modulePill").textContent = mod.pill; $("contextPill").textContent = q.context;
@@ -587,7 +613,7 @@
 
     function choose(choiceIdx) {
       if (state.locked) return; state.locked = true; clearInterval(state.timerId);
-      const q = MODULES[state.modKey].questions[state.idx], correctList = Array.isArray(q.answers) ? q.answers : [q.answer];
+      const q = sessionQuestions[state.idx], correctList = q.answers;
       const buttons = [...$("optionsEl").querySelectorAll("button")]; buttons.forEach(b => b.disabled = true);
       state.answered++; const isOk = correctList.includes(choiceIdx);
       const gapEl = $("gapEl"), fb = $("feedbackEl");
@@ -601,11 +627,11 @@
         fb.innerHTML = `<strong>${choiceIdx < 0 ? "Zeit abgelaufen!" : "Leider nicht ganz."}</strong> ${q.explain}`;
       }
       fb.classList.remove("hidden"); $("nextWrap").classList.remove("hidden");
-      $("nextBtn").textContent = (state.lives <= 0 || state.idx + 1 >= MODULES[state.modKey].questions.length) ? "Ergebnis anzeigen →" : "Weiter →";
+      $("nextBtn").textContent = (state.lives <= 0 || state.idx + 1 >= sessionQuestions.length) ? "Ergebnis anzeigen →" : "Weiter →";
       updateTopbar();
     }
 
-    function nextStep() { const total = MODULES[state.modKey].questions.length; (state.lives <= 0 || state.idx + 1 >= total) ? finishModule() : (state.idx++, renderQuestion()); }
+    function nextStep() { const total = sessionQuestions.length; (state.lives <= 0 || state.idx + 1 >= total) ? finishModule() : (state.idx++, renderQuestion()); }
     function finishModule() {
       clearInterval(state.timerId); saveBest(state.modKey, state.score); renderBest();
       hideAllViews(); $("endView").classList.remove("hidden");
@@ -641,3 +667,4 @@
   </script>
 </body>
 </html>
+```[cite: 12]
