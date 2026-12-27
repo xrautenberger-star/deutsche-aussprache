@@ -171,6 +171,45 @@
     .order-controls .btn { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
     .tts-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 
+    .cloze-body {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      font-size: 1.05rem;
+      line-height: 2.15;
+      margin: 1rem 0 1.2rem;
+    }
+    .cloze-body p { margin-bottom: 0.8rem; }
+    .cloze-body p:last-child { margin-bottom: 0; }
+    .cloze-select {
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.15rem 0.45rem;
+      margin: 0 0.15rem;
+    }
+    .cloze-select.ok {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .cloze-select.bad {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .cloze-fix {
+      display: inline-block;
+      margin-left: 0.25rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
     .footer-note { margin-top: 1.25rem; text-align: center; color: var(--ink); font-size: 0.88rem; font-weight: 600; }
     .hidden { display: none; }
   </style>
@@ -225,6 +264,14 @@
             <div><span class="tag">Modul 04 · Textarbeit</span><h2>Beim Arzt – Richtige Reihenfolge</h2><p>Bringe den Text zunächst in eine sinnvolle Reihenfolge. Grundlage für zwei folgende Lückentexte.</p></div>
             <div><div class="meta"><span>12 Karten</span><span id="best-reihenfolge">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrdering()">Starten →</button></div>
           </div>
+          <div class="card">
+            <div><span class="tag">Modul 05 · Lückentext</span><h2>Präpositionen und Artikel</h2><p>Was passt in die Lücke? Achte auf die richtige Präposition und darauf, ob Akkusativ oder Dativ passt.</p></div>
+            <div><div class="meta"><span>22 Lücken</span><span id="best-luecke_praep">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startCloze('praep')">Starten →</button></div>
+          </div>
+          <div class="card">
+            <div><span class="tag">Modul 06 · Lückentext</span><h2>Verben im Präteritum</h2><p>Finde das richtige Verb im Präteritum zum selben Arztbesuch-Text.</p></div>
+            <div><div class="meta"><span>20 Lücken</span><span id="best-luecke_praet">Noch nicht gespielt</span></div><button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startCloze('praet')">Starten →</button></div>
+          </div>
         </div>
       </section>
 
@@ -263,6 +310,22 @@
         </div>
       </section>
 
+      <section id="clozeView" class="game-box hidden">
+        <div class="badges">
+          <span class="pill">LÜCKENTEXT · A2</span>
+          <span class="pill" id="clozePill">MODUL</span>
+        </div>
+        <h1 id="clozeTitle" style="font-size:1.65rem; margin-bottom:0.35rem;"></h1>
+        <p class="lead" id="clozePrompt" style="margin-bottom:0.85rem;"></p>
+        <div class="hint-box hidden" id="clozeHintBox"></div>
+        <div class="cloze-body" id="clozeBody"></div>
+        <div class="feedback hidden" id="clozeFeedback"></div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="checkClozeBtn" type="button">Lücken prüfen</button>
+          <button class="btn" id="resetClozeBtn" type="button">Zurücksetzen</button>
+        </div>
+      </section>
+
       <section id="endView" class="game-box hidden" style="text-align:center;">
         <h1 id="endTitle">Geschafft!</h1>
         <p class="lead" id="endSummary" style="margin-bottom:1.25rem;"></p>
@@ -291,6 +354,59 @@
       { id: 11, text: "Wenig später rief mich die Arzthelferin ins Behandlungszimmer." },
       { id: 12, text: "Ich folgte ihr durch den Flur. Dann trat ich in das Behandlungszimmer ein und begrüßte die Ärztin, die bereits auf mich wartete." }
     ];
+
+    const CLOZE_MODULES = {
+      praep: {
+        title: "Beim Arzt – Präpositionen und Artikel",
+        pill: "PRÄPOSITIONEN & ARTIKEL",
+        prompt: "Was passt in die Lücke? Achte auf die richtige Präposition und darauf, ob du Akkusativ oder Dativ brauchst.",
+        hint: "Tipp: Achte auf Signalwörter wie „zu“, „bei“, „in“ (wo? = Dativ, wohin? = Akkusativ) und „auf“.",
+        gaps: {
+          1: "Beim", 2: "zum", 3: "zur", 4: "meinem", 5: "dem", 6: "zur", 7: "die", 8: "der", 9: "am",
+          10: "ihr", 11: "im", 12: "ins", 13: "eine", 14: "einem", 15: "Auf", 16: "einem", 17: "In",
+          18: "einer", 19: "ins", 20: "den", 21: "in", 22: "das"
+        },
+        paragraphs: [
+          "{1} Arzt",
+          "Gestern ging ich {2} Arzt, weil ich starke Rückenschmerzen hatte.",
+          "Genau genommen ging ich {3} Ärztin, zu Frau Dr. Müller in {4} Wohnort Wiesbaden.",
+          "Ich fuhr mit {5} Bus {6} Praxis in {7} Lilienstraße.",
+          "Als ich ankam, meldete ich mich zuerst bei {8} Arzthelferin {9} Empfang.",
+          "Ich sagte zu {10}: \"Guten Tag, ich habe um 10:00 Uhr einen Termin bei Frau Dr. Müller.\"",
+          "Außerdem legte ich meine Krankenkassenkarte vor.",
+          "Sie erwiderte: \"Danke. Nehmen Sie bitte noch einen Moment {11} Wartezimmer Platz.\"",
+          "Ich ging also {12} Wartezimmer und setzte mich auf einen freien Stuhl neben {13} ältere Frau.",
+          "Ich sah mich um. In {14} großen Regal standen viele interessante Bücher. {15} {16} kleinen Tisch vor mir lagen außerdem ein paar Zeitschriften und Magazine. {17} {18} Ecke des Raums war eine Spielecke für kleine Kinder.",
+          "Wenig später rief mich die Arzthelferin {19} Behandlungszimmer.",
+          "Ich folgte ihr durch {20} Flur. Dann trat ich {21} {22} Behandlungszimmer ein und begrüßte die Ärztin, die bereits auf mich wartete."
+        ]
+      },
+      praet: {
+        title: "Beim Arzt – Präteritum",
+        pill: "VERBEN IM PRÄTERITUM",
+        prompt: "Was passt in die Lücke? Finde das richtige Verb im Präteritum. Bei trennbaren Verben ist die Vorsilbe (Präfix) bereits vorgegeben.",
+        hint: "Tipp: Vergleiche starke Verben (ging, fuhr, rief) mit schwachen Verben (meldete, sagte, wartete).",
+        gaps: {
+          1: "ging", 2: "hatte", 3: "ging", 4: "fuhr", 5: "ankam", 6: "meldete", 7: "sagte", 8: "legte",
+          9: "erwiderte", 10: "ging", 11: "setzte", 12: "sah", 13: "standen", 14: "lagen", 15: "war",
+          16: "rief", 17: "folgte", 18: "trat", 19: "begrüßte", 20: "wartete"
+        },
+        paragraphs: [
+          "Beim Arzt",
+          "Gestern {1} ich zum Arzt, weil ich starke Rückenschmerzen {2}.",
+          "Genau genommen {3} ich zur Ärztin, zu Frau Dr. Müller in meinem Wohnort Wiesbaden.",
+          "Ich {4} mit dem Bus zur Praxis in die Lilienstraße.",
+          "Als ich {5}, {6} ich mich zuerst bei der Arzthelferin am Empfang.",
+          "Ich {7} zu ihr: \"Guten Tag, ich habe um 10:00 Uhr einen Termin bei Frau Dr. Müller.\"",
+          "Außerdem {8} ich meine Krankenkassenkarte vor.",
+          "Sie {9}: \"Danke. Nehmen Sie bitte noch einen Moment im Wartezimmer Platz.\"",
+          "Ich {10} also ins Wartezimmer und {11} mich auf einen freien Stuhl neben eine ältere Frau.",
+          "Ich {12} mich um. In einem großen Regal {13} viele interessante Bücher. Auf einem kleinen Tisch vor mir {14} außerdem ein paar Zeitschriften und Magazine. In einer Ecke des Raums {15} eine Spielecke für kleine Kinder.",
+          "Wenig später {16} mich die Arzthelferin ins Behandlungszimmer.",
+          "Ich {17} ihr durch den Flur. Dann {18} ich in das Behandlungszimmer ein und {19} die Ärztin, die bereits auf mich {20}."
+        ]
+      }
+    };
 
     const MODULES = {
       perfekt: {
@@ -340,53 +456,33 @@
       }
     };
 
-    const STORAGE_KEY = "daf_arzt_a2_best_v3";
+    const STORAGE_KEY = "daf_arzt_a2_best_v4";
     let state = { modKey: null, mode: "menu", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, hintsOn: true, hintShown: false, transOn: true, locked: false, timeLeft: 18, timerId: null };
     let orderItems = [];
     let orderChecked = false;
-    let isReading = false;
+    let clozeKey = null;
     const $ = id => document.getElementById(id);
 
     function normalizeForSpeech(text) {
-      return text
-        .replace(/\bDr\./g, "Doktor")
-        .replace(/\b10:00 Uhr\b/g, "10 Uhr");
+      return text.replace(/\bDr\./g, "Doktor").replace(/\b10:00 Uhr\b/g, "10 Uhr");
     }
-
     function clearSpeakingHighlight() {
       document.querySelectorAll(".order-item.speaking").forEach(el => el.classList.remove("speaking"));
     }
-
     function stopSpeaking() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      isReading = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       clearSpeakingHighlight();
     }
-
     function speakOrderText() {
       if (!("speechSynthesis" in window)) return;
       stopSpeaking();
-      isReading = true;
-
       const rows = [...$("orderList").querySelectorAll(".order-item")];
       ORDER_CARDS.forEach((card, index) => {
         const utter = new SpeechSynthesisUtterance(normalizeForSpeech(card.text));
-        utter.lang = "de-DE";
-        utter.rate = 0.95;
-        utter.onstart = () => {
-          clearSpeakingHighlight();
-          if (rows[index]) rows[index].classList.add("speaking");
-        };
-        utter.onend = () => {
-          if (rows[index]) rows[index].classList.remove("speaking");
-          if (index === ORDER_CARDS.length - 1) isReading = false;
-        };
-        utter.onerror = () => {
-          clearSpeakingHighlight();
-          isReading = false;
-        };
+        utter.lang = "de-DE"; utter.rate = 0.95;
+        utter.onstart = () => { clearSpeakingHighlight(); if (rows[index]) rows[index].classList.add("speaking"); };
+        utter.onend = () => { if (rows[index]) rows[index].classList.remove("speaking"); };
+        utter.onerror = clearSpeakingHighlight;
         window.speechSynthesis.speak(utter);
       });
     }
@@ -397,24 +493,29 @@
       const b = loadBest();
       for (const k of ["perfekt", "wortschatz", "verben"]) $("best-" + k).textContent = b[k] ? `Best: ${b[k]} Pkt.` : "Noch nicht gespielt";
       $("best-reihenfolge").textContent = b.reihenfolge ? `Best: ${b.reihenfolge}/12 richtig` : "Noch nicht gespielt";
+      $("best-luecke_praep").textContent = b.luecke_praep ? `Best: ${b.luecke_praep}/22 richtig` : "Noch nicht gespielt";
+      $("best-luecke_praet").textContent = b.luecke_praet ? `Best: ${b.luecke_praet}/20 richtig` : "Noch nicht gespielt";
     }
     function updateTopbar() {
       $("heartsEl").textContent = "♥".repeat(state.lives) + "♡".repeat(Math.max(0, 3 - state.lives));
       $("scoreEl").textContent = state.score; $("streakEl").textContent = state.streak;
       $("accEl").textContent = (state.answered ? Math.round((state.correct / state.answered) * 100) : 100) + "%";
       $("hintToggleBtn").textContent = "Hinweise: " + (state.hintsOn ? "AN" : "AUS");
-      $("quizStats").classList.toggle("hidden", state.mode === "order");
+      $("quizStats").classList.toggle("hidden", state.mode !== "quiz");
       if (state.mode === "quiz" && state.modKey) {
         $("qCountEl").textContent = `${Math.min(state.idx + 1, MODULES[state.modKey].questions.length)} / ${MODULES[state.modKey].questions.length}`;
         $("qCountEl").classList.remove("hidden");
       } else $("qCountEl").classList.add("hidden");
     }
 
+    function hideAllViews() {
+      ["menuView", "gameView", "orderView", "clozeView", "endView"].forEach(id => $(id).classList.add("hidden"));
+    }
+
     function startModule(key) {
       stopSpeaking();
       state = { ...state, modKey: key, mode: "quiz", idx: 0, lives: 3, score: 0, streak: 0, answered: 0, correct: 0, locked: false };
-      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("orderView").classList.add("hidden");
-      $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      hideAllViews(); $("gameView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
       renderQuestion();
     }
 
@@ -429,17 +530,13 @@
     }
 
     function startOrdering() {
-      stopSpeaking();
-      clearInterval(state.timerId);
+      stopSpeaking(); clearInterval(state.timerId);
       state.mode = "order"; state.modKey = "reihenfolge";
-      orderItems = shuffleCards();
-      orderChecked = false;
-      $("menuView").classList.add("hidden"); $("endView").classList.add("hidden"); $("gameView").classList.add("hidden");
-      $("orderView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      orderItems = shuffleCards(); orderChecked = false;
+      hideAllViews(); $("orderView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
       $("orderFeedback").classList.add("hidden");
       $("orderHintBox").classList.toggle("hidden", !state.hintsOn);
-      updateTopbar();
-      renderOrderList();
+      updateTopbar(); renderOrderList();
     }
 
     function moveOrderItem(index, delta) {
@@ -447,52 +544,81 @@
       if (target < 0 || target >= orderItems.length) return;
       stopSpeaking();
       [orderItems[index], orderItems[target]] = [orderItems[target], orderItems[index]];
-      orderChecked = false;
-      $("orderFeedback").classList.add("hidden");
-      renderOrderList();
+      orderChecked = false; $("orderFeedback").classList.add("hidden"); renderOrderList();
     }
 
     function renderOrderList() {
       $("orderList").innerHTML = orderItems.map((item, i) => {
         let cls = "order-item";
         if (orderChecked) cls += item.id === ORDER_CARDS[i].id ? " ok" : " bad";
-        return `
-          <div class="${cls}">
-            <div class="order-left">
-              <span class="order-num">${i + 1}</span>
-              <span class="order-text">${item.text}</span>
-            </div>
-            <div class="order-controls">
-              <button class="btn" type="button" aria-label="Nach oben" ${i === 0 ? "disabled" : ""} onclick="moveOrderItem(${i}, -1)">↑</button>
-              <button class="btn" type="button" aria-label="Nach unten" ${i === orderItems.length - 1 ? "disabled" : ""} onclick="moveOrderItem(${i}, 1)">↓</button>
-            </div>
-          </div>
-        `;
+        return `<div class="${cls}"><div class="order-left"><span class="order-num">${i + 1}</span><span class="order-text">${item.text}</span></div><div class="order-controls"><button class="btn" type="button" ${i === 0 ? "disabled" : ""} onclick="moveOrderItem(${i}, -1)">↑</button><button class="btn" type="button" ${i === orderItems.length - 1 ? "disabled" : ""} onclick="moveOrderItem(${i}, 1)">↓</button></div></div>`;
       }).join("");
     }
 
     function checkOrder() {
-      stopSpeaking();
-      orderChecked = true;
+      stopSpeaking(); orderChecked = true;
       const rightCount = orderItems.filter((item, i) => item.id === ORDER_CARDS[i].id).length;
-      saveBest("reihenfolge", rightCount);
-      renderBest();
-      renderOrderList();
-      const fb = $("orderFeedback");
-      fb.classList.remove("hidden");
+      saveBest("reihenfolge", rightCount); renderBest(); renderOrderList();
+      const fb = $("orderFeedback"); fb.classList.remove("hidden");
       if (rightCount === ORDER_CARDS.length) {
         const ttsNote = ("speechSynthesis" in window)
-          ? `<div class="tts-actions">
-               <button class="btn btn-primary" type="button" onclick="speakOrderText()">🔊 Text vorlesen</button>
-               <button class="btn" type="button" onclick="stopSpeaking()">⏹ Stopp</button>
-             </div>`
-          : `<div class="tts-actions"><span>Vorlesen wird in diesem Browser nicht unterstützt.</span></div>`;
+          ? `<div class="tts-actions"><button class="btn btn-primary" type="button" onclick="speakOrderText()">🔊 Text vorlesen</button><button class="btn" type="button" onclick="stopSpeaking()">⏹ Stopp</button></div>`
+          : "";
         fb.className = "feedback ok";
-        fb.innerHTML = `<strong>Perfekt!</strong> Alle 12 Karten stehen in der richtigen Reihenfolge. Der Text ist jetzt bereit für die beiden geplanten Lückentext-Übungen.${ttsNote}`;
+        fb.innerHTML = `<strong>Perfekt!</strong> Alle 12 Karten stehen in der richtigen Reihenfolge.${ttsNote}`;
       } else {
         fb.className = "feedback bad";
-        fb.innerHTML = `<strong>${rightCount} von ${ORDER_CARDS.length} Karten stehen an der richtigen Position.</strong> Grün markierte Karten passen schon.`;
+        fb.innerHTML = `<strong>${rightCount} von ${ORDER_CARDS.length} Karten stehen an der richtigen Position.</strong>`;
       }
+    }
+
+    function startCloze(key) {
+      stopSpeaking(); clearInterval(state.timerId);
+      clozeKey = key; state.mode = "cloze"; state.modKey = "luecke_" + key;
+      const mod = CLOZE_MODULES[key];
+      const pool = [...new Set(Object.values(mod.gaps))].sort((a, b) => a.localeCompare(b, "de"));
+      hideAllViews(); $("clozeView").classList.remove("hidden"); $("backMenuBtn").classList.remove("hidden");
+      $("clozePill").textContent = mod.pill;
+      $("clozeTitle").textContent = mod.title;
+      $("clozePrompt").textContent = mod.prompt;
+      $("clozeHintBox").textContent = mod.hint;
+      $("clozeHintBox").classList.toggle("hidden", !state.hintsOn);
+      $("clozeFeedback").classList.add("hidden");
+
+      $("clozeBody").innerHTML = mod.paragraphs.map(p => {
+        const html = p.replace(/\{(\d+)\}/g, (_, n) => {
+          const opts = pool.map(w => `<option value="${w}">${w}</option>`).join("");
+          return `<select class="cloze-select" data-gap="${n}"><option value="">–</option>${opts}</select><span class="cloze-fix" id="fix-${n}"></span>`;
+        });
+        return `<p>${html}</p>`;
+      }).join("");
+      updateTopbar();
+    }
+
+    function checkCloze() {
+      const mod = CLOZE_MODULES[clozeKey];
+      const selects = [...$("clozeBody").querySelectorAll("select.cloze-select")];
+      let okCount = 0;
+      selects.forEach(sel => {
+        const id = sel.dataset.gap;
+        const expected = mod.gaps[id];
+        const fixEl = document.getElementById("fix-" + id);
+        sel.classList.remove("ok", "bad");
+        if (sel.value === expected) {
+          okCount++;
+          sel.classList.add("ok");
+          fixEl.textContent = "";
+        } else {
+          sel.classList.add("bad");
+          fixEl.textContent = `(${expected})`;
+        }
+      });
+      saveBest("luecke_" + clozeKey, okCount);
+      renderBest();
+      const fb = $("clozeFeedback");
+      fb.classList.remove("hidden");
+      fb.className = okCount === selects.length ? "feedback ok" : "feedback bad";
+      fb.innerHTML = `<strong>${okCount} von ${selects.length} Lücken richtig.</strong> ${okCount === selects.length ? "Sehr gut!" : "Die richtigen Lösungen stehen in Klammern daneben."}`;
     }
 
     function renderQuestion() {
@@ -542,16 +668,14 @@
     function nextStep() { const total = MODULES[state.modKey].questions.length; (state.lives <= 0 || state.idx + 1 >= total) ? finishModule() : (state.idx++, renderQuestion()); }
     function finishModule() {
       clearInterval(state.timerId); saveBest(state.modKey, state.score); renderBest();
-      $("gameView").classList.add("hidden"); $("endView").classList.remove("hidden");
+      hideAllViews(); $("endView").classList.remove("hidden");
       const acc = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
       $("endTitle").textContent = state.lives > 0 ? "Super gemacht!" : "Runde beendet!";
       $("endSummary").textContent = `Score: ${state.score} Punkte · Trefferquote: ${acc}% (${state.correct}/${state.answered})`;
     }
     function goMenu() {
-      stopSpeaking();
-      clearInterval(state.timerId); state.modKey = null; state.mode = "menu";
-      $("gameView").classList.add("hidden"); $("endView").classList.add("hidden"); $("orderView").classList.add("hidden");
-      $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
+      stopSpeaking(); clearInterval(state.timerId); state.modKey = null; state.mode = "menu";
+      hideAllViews(); $("menuView").classList.remove("hidden"); $("backMenuBtn").classList.add("hidden");
       renderBest(); updateTopbar();
     }
 
@@ -559,11 +683,12 @@
     $("backMenuBtn").onclick = goMenu; $("endMenuBtn").onclick = goMenu;
     $("replayBtn").onclick = () => startModule(state.modKey); $("nextBtn").onclick = nextStep;
     $("checkOrderBtn").onclick = checkOrder; $("shuffleOrderBtn").onclick = startOrdering;
+    $("checkClozeBtn").onclick = checkCloze; $("resetClozeBtn").onclick = () => startCloze(clozeKey);
     $("hintToggleBtn").onclick = () => {
-      state.hintsOn = !state.hintsOn;
-      updateTopbar();
+      state.hintsOn = !state.hintsOn; updateTopbar();
       if (state.mode === "quiz" && state.modKey && !state.locked) $("showHintBtn").classList.toggle("hidden", !state.hintsOn);
       if (state.mode === "order") $("orderHintBox").classList.toggle("hidden", !state.hintsOn);
+      if (state.mode === "cloze") $("clozeHintBox").classList.toggle("hidden", !state.hintsOn);
     };
     $("showHintBtn").onclick = () => { state.hintShown = true; $("hintBox").classList.remove("hidden"); };
     $("toggleTransBtn").onclick = () => { state.transOn = !state.transOn; $("translationEl").classList.toggle("hidden", !state.transOn); $("toggleTransBtn").textContent = state.transOn ? "Übersetzung ausblenden" : "Übersetzung anzeigen"; };
