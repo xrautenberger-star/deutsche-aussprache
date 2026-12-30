@@ -1,1 +1,792 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF-Lernportal: Konjugation im Kontext</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-band: linear-gradient(180deg, #56ccf2 0%, #7dd3fc 55%, #bae6fd 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-slot: #fefce8;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --shadow-card: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .site-header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      background: var(--surface);
+    }
+
+    .band {
+      background: var(--bg-band);
+      min-height: calc(100vh - 68px);
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    .wrap { max-width: 1020px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    .hero-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+    h1 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); font-weight: 900; margin-bottom: 0.35rem; }
+    h1 span { color: var(--accent-dark); }
+    .lead { color: var(--muted); font-size: 1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.65rem;
+    }
+
+    .card h2 { font-size: 1.22rem; margin-bottom: 0.35rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    .game-box {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+    .pill {
+      padding: 0.28rem 0.7rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .hint-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: var(--amber);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      background: var(--surface-slot);
+      border: 1.5px solid #e5dec9;
+      border-radius: var(--radius-lg);
+      padding: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .conj-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: separate;
+      border-spacing: 0.45rem;
+    }
+
+    .conj-table th {
+      background: #fef9c3;
+      border: 1.5px solid #e5dec9;
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .row-label {
+      width: 105px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .drop-cell {
+      height: 50px;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .drop-cell.over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.01);
+    }
+
+    .drop-cell.selected-target {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .drop-cell.ok {
+      border-style: solid;
+      border-color: #86efac;
+      background: var(--success-soft);
+    }
+
+    .drop-cell.bad {
+      border-style: solid;
+      border-color: #fca5a5;
+      background: var(--danger-soft);
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      min-height: 42px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .tile:active { cursor: grabbing; }
+    .tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+    }
+    .tile.ok { border-color: var(--success); color: var(--success); background: #f0fdf4; }
+    .tile.bad { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+
+    .bank-wrap {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .bank-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 0.55rem;
+      min-height: 54px;
+    }
+
+    .feedback {
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .feedback.ok { border-color: #86efac; background: var(--success-soft); color: var(--success); }
+    .feedback.bad { border-color: #fca5a5; background: var(--danger-soft); color: var(--danger); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+
+    .floating-drag {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      width: 170px;
+      opacity: 0.95;
+      transform: translate(-50%, -50%) scale(1.03);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">ü</span>
+        <span>Deutsche Aussprache</span>
+      </a>
+      <a class="btn" href="../../index.html">← Alle Lernspiele</a>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap">
+      <div class="topbar">
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <a class="btn" href="../../index.html">← Alle Lernspiele</a>
+          <button class="btn hidden" id="backMenuBtn" type="button">← Verben</button>
+        </div>
+        <div class="stats">
+          <span>PLATZIERT <strong id="placedCount">0 / 24</strong></span>
+          <span>BEST <strong id="bestTop">–</strong></span>
+        </div>
+        <button class="btn" id="hintToggleBtn" type="button">Hinweise: AN</button>
+      </div>
+
+      <section id="menuView">
+        <div class="hero-card">
+          <h1>Konjugation im Kontext: <span>Zeitformen-Tabelle</span></h1>
+          <p class="lead">Ziehe die Verbformen in die passende Zeile und Spalte – oder verschiebe sie nachträglich zwischen den Feldern.</p>
+        </div>
+        <div class="grid" id="verbGrid"></div>
+      </section>
+
+      <section id="gameView" class="game-box hidden">
+        <div class="badges">
+          <span class="pill">KONJUGATION · DRAG &amp; DROP</span>
+          <span class="pill" id="verbPill">VERB</span>
+        </div>
+        <h1 id="gameTitle" style="font-size:1.6rem; margin-bottom:0.25rem;"></h1>
+        <p class="lead" id="gamePrompt" style="margin-bottom:0.8rem;"></p>
+
+        <div class="hint-box hidden" id="hintBox">
+          Tipp: Ziehe Kacheln direkt in ein Feld, verschiebe sie aus einem Feld in ein anderes – oder klicke eine Kachel an und dann ein Zielfeld. Klick auf eine Kachel in der Ablage/Tabelle hebt die Auswahl auf; Doppelklick in der Tabelle legt sie zurück.
+        </div>
+
+        <div class="table-scroll">
+          <table class="conj-table" id="conjTable"></table>
+        </div>
+
+        <div class="bank-wrap" id="bankZone">
+          <div class="bank-head">
+            <span>Ablage – Blöcke ziehen oder antippen</span>
+            <span id="bankRemaining">24 offen</span>
+          </div>
+          <div class="bank-grid" id="bankGrid"></div>
+        </div>
+
+        <div class="feedback hidden" id="feedbackEl"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="checkBtn" type="button">Tabelle prüfen</button>
+          <button class="btn" id="shuffleBtn" type="button">Neu mischen</button>
+          <button class="btn" id="solutionBtn" type="button">Lösung anzeigen</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const TENSES = ["Präsens", "Präteritum", "Perfekt", "Futur I"];
+    const PERSONS = [
+      { key: "ich", label: "ich" },
+      { key: "du", label: "du" },
+      { key: "er", label: "er / sie / es" },
+      { key: "wir", label: "wir" },
+      { key: "ihr", label: "ihr" },
+      { key: "sie", label: "sie / Sie" }
+    ];
+
+    const VERB_EXERCISES = {
+      denken: {
+        title: "Zeitformen – denken (to think)",
+        subtitle: "Starke/unregelmäßige Formen im Präsens, Präteritum, Perfekt und Futur I.",
+        prompt: "Konjugiere das Verb denken in allen vorgegebenen Zeitformen.",
+        rows: {
+          ich:  ["ich denke", "ich dachte", "ich habe gedacht", "ich werde denken"],
+          du:   ["du denkst", "du dachtest", "du hast gedacht", "du wirst denken"],
+          er:   ["er denkt", "er dachte", "er hat gedacht", "er wird denken"],
+          wir:  ["wir denken", "wir dachten", "wir haben gedacht", "wir werden denken"],
+          ihr:  ["ihr denkt", "ihr dachtet", "ihr habt gedacht", "ihr werdet denken"],
+          sie:  ["sie denken", "sie dachten", "sie haben gedacht", "sie werden denken"]
+        }
+      },
+      bringen: {
+        title: "Zeitformen – bringen (to bring)",
+        subtitle: "Gemischtes Verb ohne Umlaut im Präteritum und mit Partizip gebracht.",
+        prompt: "Konjugiere das Verb bringen in allen vorgegebenen Zeitformen.",
+        rows: {
+          ich:  ["ich bringe", "ich brachte", "ich habe gebracht", "ich werde bringen"],
+          du:   ["du bringst", "du brachtest", "du hast gebracht", "du wirst bringen"],
+          er:   ["er bringt", "er brachte", "er hat gebracht", "er wird bringen"],
+          wir:  ["wir bringen", "wir brachten", "wir haben gebracht", "wir werden bringen"],
+          ihr:  ["ihr bringt", "ihr brachtet", "ihr habt gebracht", "ihr werdet bringen"],
+          sie:  ["sie bringen", "sie brachten", "sie haben gebracht", "sie werden bringen"]
+        }
+      },
+      beginnen: {
+        title: "Zeitformen – beginnen (to begin)",
+        subtitle: "Starkes Verb mit Ablaut (a / o) und Perfekt mit haben.",
+        prompt: "Konjugiere das Verb beginnen in allen vorgegebenen Zeitformen.",
+        rows: {
+          ich:  ["ich beginne", "ich begann", "ich habe begonnen", "ich werde beginnen"],
+          du:   ["du beginnst", "du begannenst", "du hast begonnen", "du wirst beginnen"],
+          er:   ["er beginnt", "er begann", "er hat begonnen", "er wird beginnen"],
+          wir:  ["wir beginnen", "wir begannen", "wir haben begonnen", "wir werden beginnen"],
+          ihr:  ["ihr beginnt", "ihr begannt", "ihr habt begonnen", "ihr werdet beginnen"],
+          sie:  ["sie beginnen", "sie begannen", "sie haben begonnen", "sie werden beginnen"]
+        }
+      }
+    };
+
+    const STORAGE_KEY = "daf_konjugation_best_v1";
+    const $ = id => document.getElementById(id);
+
+    let currentVerb = null;
+    let tiles = [];          // { id, text, person, tense, loc: 'bank' | `${person}:${tense}`, status: null | 'ok' | 'bad' }
+    let selectedTileId = null;
+    let hintsOn = true;
+    let touchDrag = null;
+
+    function loadBest() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveBest(key, score) {
+      const b = loadBest();
+      if (!b[key] || score > b[key]) b[key] = score;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); } catch {}
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderMenu() {
+      const best = loadBest();
+      $("verbGrid").innerHTML = Object.entries(VERB_EXERCISES).map(([key, item]) => {
+        const bText = best[key] ? `Best: ${best[key]} / 24` : "Noch nicht gespielt";
+        return `
+          <div class="card">
+            <div>
+              <span class="tag">Verb · Tabelle</span>
+              <h2>${item.title}</h2>
+              <p>${item.subtitle}</p>
+            </div>
+            <div>
+              <div class="meta"><span>4 Zeitformen</span><span>${bText}</span></div>
+              <button class="btn btn-primary" style="width:100%; justify-content:center;" type="button" onclick="startVerb('${key}')">Starten →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildTiles(verbKey) {
+      const data = VERB_EXERCISES[verbKey];
+      const list = [];
+      PERSONS.forEach(p => {
+        TENSES.forEach((t, colIdx) => {
+          list.push({
+            id: `${verbKey}-${p.key}-${colIdx}`,
+            text: data.rows[p.key][colIdx],
+            person: p.key,
+            tense: colIdx,
+            loc: "bank",
+            status: null
+          });
+        });
+      });
+      return shuffle(list);
+    }
+
+    function startVerb(verbKey) {
+      currentVerb = verbKey;
+      selectedTileId = null;
+      tiles = buildTiles(verbKey);
+      const data = VERB_EXERCISES[verbKey];
+      const best = loadBest()[verbKey];
+
+      $("menuView").classList.add("hidden");
+      $("gameView").classList.remove("hidden");
+      $("backMenuBtn").classList.remove("hidden");
+      $("verbPill").textContent = verbKey.toUpperCase();
+      $("gameTitle").textContent = data.title;
+      $("gamePrompt").textContent = data.prompt;
+      $("hintBox").classList.toggle("hidden", !hintsOn);
+      $("feedbackEl").classList.add("hidden");
+      $("bestTop").textContent = best ? `${best} / 24` : "–";
+
+      renderBoard();
+    }
+
+    function moveTileTo(tileId, targetLoc) {
+      const tile = tiles.find(t => t.id === tileId);
+      if (!tile || tile.loc === targetLoc) return;
+
+      if (targetLoc !== "bank") {
+        const occupant = tiles.find(t => t.loc === targetLoc && t.id !== tileId);
+        if (occupant) {
+          occupant.loc = tile.loc;
+          occupant.status = null;
+        }
+      }
+      tile.loc = targetLoc;
+      tile.status = null;
+      selectedTileId = null;
+      $("feedbackEl").classList.add("hidden");
+      renderBoard();
+    }
+
+    function createTileEl(tile) {
+      const el = document.createElement("div");
+      el.className = "tile" + (tile.id === selectedTileId ? " selected" : "") + (tile.status ? " " + tile.status : "");
+      el.textContent = tile.text;
+      el.draggable = true;
+      el.dataset.tileId = tile.id;
+
+      el.addEventListener("dragstart", (e) => {
+        selectedTileId = tile.id;
+        e.dataTransfer.setData("text/plain", tile.id);
+        e.dataTransfer.effectAllowed = "move";
+      });
+
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (selectedTileId === tile.id) {
+          selectedTileId = null;
+        } else {
+          selectedTileId = tile.id;
+        }
+        renderBoard();
+      });
+
+      el.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        if (tile.loc !== "bank") moveTileTo(tile.id, "bank");
+      });
+
+      el.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        const ghost = el.cloneNode(true);
+        ghost.classList.add("floating-drag");
+        ghost.style.left = e.clientX + "px";
+        ghost.style.top = e.clientY + "px";
+        document.body.appendChild(ghost);
+        touchDrag = { tileId: tile.id, ghost, lastCell: null };
+      });
+
+      return el;
+    }
+
+    function bindDropTarget(el, targetLoc) {
+      el.dataset.targetLoc = targetLoc;
+      el.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        el.classList.add("over");
+      });
+      el.addEventListener("dragleave", () => el.classList.remove("over"));
+      el.addEventListener("drop", (e) => {
+        e.preventDefault();
+        el.classList.remove("over");
+        const id = e.dataTransfer.getData("text/plain") || selectedTileId;
+        if (id) moveTileTo(id, targetLoc);
+      });
+      el.addEventListener("click", () => {
+        if (selectedTileId) moveTileTo(selectedTileId, targetLoc);
+      });
+    }
+
+    function renderBoard() {
+      const table = $("conjTable");
+      table.innerHTML = "";
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const corner = document.createElement("th");
+      corner.textContent = "Person";
+      corner.style.width = "105px";
+      headRow.appendChild(corner);
+      TENSES.forEach(tense => {
+        const th = document.createElement("th");
+        th.textContent = tense;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      PERSONS.forEach(person => {
+        const tr = document.createElement("tr");
+        const lbl = document.createElement("td");
+        lbl.className = "row-label";
+        lbl.textContent = person.label;
+        tr.appendChild(lbl);
+
+        TENSES.forEach((_, colIdx) => {
+          const loc = `${person.key}:${colIdx}`;
+          const td = document.createElement("td");
+          const cell = document.createElement("div");
+          const occupant = tiles.find(t => t.loc === loc);
+          cell.className = "drop-cell" + (occupant && occupant.status ? " " + occupant.status : "") + (selectedTileId ? " selected-target" : "");
+          bindDropTarget(cell, loc);
+          if (occupant) cell.appendChild(createTileEl(occupant));
+          td.appendChild(cell);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+
+      const bankGrid = $("bankGrid");
+      bankGrid.innerHTML = "";
+      bindDropTarget($("bankZone"), "bank");
+      const bankTiles = tiles.filter(t => t.loc === "bank");
+      bankTiles.forEach(t => bankGrid.appendChild(createTileEl(t)));
+
+      const placed = tiles.length - bankTiles.length;
+      $("placedCount").textContent = `${placed} / ${tiles.length}`;
+      $("bankRemaining").textContent = `${bankTiles.length} offen`;
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (!touchDrag) return;
+      touchDrag.ghost.style.left = e.clientX + "px";
+      touchDrag.ghost.style.top = e.clientY + "px";
+      document.querySelectorAll(".drop-cell.over").forEach(c => c.classList.remove("over"));
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = hit ? hit.closest("[data-target-loc]") : null;
+      if (cell && cell.classList.contains("drop-cell")) cell.classList.add("over");
+      touchDrag.lastCell = cell;
+    });
+
+    document.addEventListener("pointerup", (e) => {
+      if (!touchDrag) return;
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const target = hit ? hit.closest("[data-target-loc]") : touchDrag.lastCell;
+      if (target) moveTileTo(touchDrag.tileId, target.dataset.targetLoc);
+      touchDrag.ghost.remove();
+      document.querySelectorAll(".drop-cell.over").forEach(c => c.classList.remove("over"));
+      touchDrag = null;
+    });
+
+    function checkTable() {
+      let okCount = 0;
+      tiles.forEach(t => {
+        if (t.loc === "bank") {
+          t.status = null;
+          return;
+        }
+        const [p, c] = t.loc.split(":");
+        const isRight = t.person === p && t.tense === Number(c);
+        t.status = isRight ? "ok" : "bad";
+        if (isRight) okCount++;
+      });
+      saveBest(currentVerb, okCount);
+      $("bestTop").textContent = `${loadBest()[currentVerb]} / 24`;
+      renderBoard();
+
+      const fb = $("feedbackEl");
+      fb.classList.remove("hidden");
+      if (okCount === tiles.length) {
+        fb.className = "feedback ok";
+        fb.textContent = "Das war alles richtig! Alle 24 Formen sitzen an der richtigen Stelle.";
+      } else {
+        fb.className = "feedback bad";
+        fb.textContent = `${okCount} von 24 Feldern sind richtig. Grüne Felder passen, rote kannst du direkt verschieben.`;
+      }
+    }
+
+    function showSolution() {
+      tiles.forEach(t => {
+        t.loc = `${t.person}:${t.tense}`;
+        t.status = "ok";
+      });
+      selectedTileId = null;
+      renderBoard();
+      const fb = $("feedbackEl");
+      fb.classList.remove("hidden");
+      fb.className = "feedback ok";
+      fb.textContent = "Musterlösung eingeblendet.";
+    }
+
+    function goMenu() {
+      currentVerb = null;
+      selectedTileId = null;
+      $("gameView").classList.add("hidden");
+      $("menuView").classList.remove("hidden");
+      $("backMenuBtn").classList.add("hidden");
+      $("bestTop").textContent = "–";
+      $("placedCount").textContent = "0 / 24";
+      renderMenu();
+    }
+
+    $("backMenuBtn").onclick = goMenu;
+    $("checkBtn").onclick = checkTable;
+    $("shuffleBtn").onclick = () => startVerb(currentVerb);
+    $("solutionBtn").onclick = showSolution;
+    $("hintToggleBtn").onclick = () => {
+      hintsOn = !hintsOn;
+      $("hintToggleBtn").textContent = "Hinweise: " + (hintsOn ? "AN" : "AUS");
+      $("hintBox").classList.toggle("hidden", !hintsOn);
+    };
+
+    renderMenu();
+  </script>
+</body>
+</html>
